@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timber Tycoon</title>
+<meta name="claude:search" content="A first-person 3D logging game for mouse and keyboard. Walk a low-poly mountain valley, fell trees with an axe or chainsaw, buck them into logs, haul them by hand or drive a horse, ATV, skidder, forwarder or log truck, then run the sawmill and sell boards on a changing market. Clear six tracts to 100%, watch the valley open up on a map, buy small upgrades and find what an old logger hid in the trees. Similar to a lumberjack simulator or tycoon game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="view" aria-label="First-person view of the logging valley"></canvas>
+
+<div id="hud" hidden>
+  <div class="tl"><div id="cash">$0</div><small id="mkt"></small><div id="prog"></div><div id="ready"></div></div>
+  <canvas id="compass"></canvas>
+  <div class="tr"><div id="season"></div><small id="seasonNote"></small><div id="order"><b id="oT"></b><span id="oS"></span><div id="obar"><i></i></div></div></div>
+  <svg id="cross" viewBox="0 0 64 64"><circle cx="32" cy="32" r="2.6" fill="#fff" stroke="#000" stroke-opacity=".5"/><circle id="ring" cx="32" cy="32" r="22" fill="none" stroke="#ff7a1a" stroke-width="6" stroke-dasharray="0 200" transform="rotate(-90 32 32)"/></svg>
+  <div id="aim"></div>
+  <div id="toast" role="status"></div>
+  <div id="mill" hidden><b id="mT"></b><div class="gauge"><em id="mP"></em></div><div id="mGw"><div class="gauge"><u></u><i id="mG"></i></div><span id="mS"></span></div></div>
+  <div id="find" hidden></div>
+  <div id="bl"></div>
+  <div id="br"></div>
+</div>
+<div id="knock"></div>
+
+<section id="title" class="veil"><div class="in">
+  <div>
+    <h1>Timber Tycoon</h1>
+    <p id="tagline">One axe, one hand saw and 810 trees. Clear the valley tract by tract, upgrade as you go, and find what the last crew left hidden in the timber.</p>
+    <div class="btns"><button class="go" id="play" disabled>Loading…</button><button class="alt" id="import" hidden>Bring over my old company</button></div>
+    <p id="warn" style="margin-top:16px" hidden></p>
+  </div>
+  <div class="keys">
+    <h2>Controls</h2>
+    <div><span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></span><span>Walk or drive</span></div>
+    <div><span>Mouse</span><span>Look and aim</span></div>
+    <div><span>Left button</span><span>Swing, cut, load, feed the saw</span></div>
+    <div><span><kbd>E</kbd></span><span>Pick up, climb in, use</span></div>
+    <div><span><kbd>F</kbd></span><span>Unload, deliver an order</span></div>
+    <div><span><kbd>1</kbd> <kbd>2</kbd></span><span>Axe, chainsaw</span></div>
+    <div><span><kbd>Shift</kbd> / <kbd>Space</kbd></span><span>Run / jump</span></div>
+    <div><span><kbd>Tab</kbd></span><span>Office: buy, hire, sell</span></div>
+    <div><span><kbd>Esc</kbd></span><span>Pause</span></div>
+    <div class="set" style="display:block"><h2>Settings</h2>
+      <label for="sens">Mouse speed <input type="range" id="sens" min="0.3" max="2.5" step="0.1"></label>
+      <label for="inv">Invert up and down <input type="checkbox" id="inv"></label>
+      <label for="snd">Sound <input type="checkbox" id="snd"></label>
+      <label for="shad">Shadows (turn off if it runs slowly) <input type="checkbox" id="shad"></label>
+    </div>
+  </div>
+</div></section>
+
+<section id="ending" class="veil" hidden><div class="in"><h2>The strongbox opens</h2><p>Edith's key turns. Inside are the deed to the valley, a planting map with six tracts marked on it, and one line in her hand:</p><p><b>"If you are reading this, you cut my trees. Good. Now put them back."</b></p><p>You already have. Every tract you cleared has been replanted, and the valley is yours.</p><div id="endStats"></div><button class="go" id="keep">Keep logging</button></div></section>
+
+<section id="office" class="veil" hidden><div class="in">
+  <header><h2>Office</h2><span id="ocash"></span><button class="x" id="close">Back to work <kbd>Tab</kbd></button></header>
+  <nav id="tabs"></nav><div id="body"></div>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/world.js"></script>
+<script src="js/work.js"></script>
+<script src="js/player.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
