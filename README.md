@@ -40,6 +40,9 @@ can only use things from files above it; code inside functions can use anything.
 
 Try not to both rework the same file at the same time; say who's on what.
 
+Codex and Claude Code both follow the rules in `AGENTS.md` (Claude Code reads it through
+`CLAUDE.md`). Change the rules in `AGENTS.md` only.
+
 ## Tests
 Needs [Node](https://nodejs.org) 22 or newer and Google Chrome. Each script opens the game in a
 hidden Chrome, plays part of it and prints what happened; `PASS`/`FAIL` lines and an `ERRORS`
