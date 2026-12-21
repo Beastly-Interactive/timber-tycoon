@@ -32,11 +32,12 @@ declared at the top of one file is visible in all the others. Code that runs whi
 can only use things from files above it; code inside functions can use anything.
 
 ## Working together
-1. Get the latest: `git checkout main` then `git pull`.
-2. Make a branch for your change: `git checkout -b tree-sounds`.
-3. Change, play-test (open `index.html`), run the tests, commit.
-4. `git push -u origin tree-sounds`, then open a pull request on GitHub.
-5. The other person tries the branch and merges it. Delete the branch after.
+No branches or pull requests: you both work straight on `main`.
+
+1. Before you start: `git pull` to get the other person's latest changes.
+2. Change, play-test (open `index.html`), run the tests.
+3. Commit: `git add` the files you changed, then `git commit -m "what and why"`.
+4. `git pull` again (in case they pushed meanwhile), then `git push`.
 
 Try not to both rework the same file at the same time; say who's on what.
 

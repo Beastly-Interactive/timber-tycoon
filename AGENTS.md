@@ -7,8 +7,14 @@ Two friends build this together, one with Codex and one with Claude Code; both r
 - No build step, no npm packages, no frameworks. Plain `<script>` files in the order
   index.html lists; they share one global scope (see README). A new file goes in that list,
   in the right place.
-- Work on a branch and open a pull request; never push straight to `main`. Pull `main` before
-  starting, and keep each pull request to one change so the other person can review it.
+- No branches or pull requests: commit straight to `main` and push (Jack's choice, 2026-12-20).
+  Run `git pull` before starting and again before pushing, so you build on the other person's
+  latest work. If a pull reports a conflict, sort it out and play-test before pushing.
+  Keep each commit to one change, with a message that says what changed and why.
+- **Never `git push --force`** (or `--force-with-lease`), never rewrite pushed history: it can
+  wipe out the other person's pushed work. When git refuses a push, `git pull` and retry.
+- When a pull stops on a conflict, keep BOTH people's changes unless the person you're working
+  with decides otherwise; show them what each side had. Never just take one side to make it go away.
 - **Saves must keep loading.** Players have saves under `timberTycoon.fp1`. New save fields
   need a default in `fresh()` so older saves still load. Milestones (`GOALS`) are saved by
   position: only ever add new ones at the end. `timberTycoon.v1` (the old clicker save) is
