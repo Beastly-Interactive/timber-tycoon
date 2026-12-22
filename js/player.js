@@ -184,13 +184,25 @@ function route(ax,az,x,z){
 function go(m,x,z,sp,dt,stop){
   for (const w of S.kiln ? [...walls,KILN_BOX] : walls) if (x > w[0]-.3 && x < w[1]+.3 && z > w[2]-.3 && z < w[3]+.3) z = w[3]+.6; // a log lying inside a building is reached from its front
   if (Math.hypot(x-m.x,z-m.z) < stop) return true; [x,z] = route(m.x,m.z,x,z); const dx = x-m.x, dz = z-m.z, d = Math.hypot(dx,dz)||1; m.yaw = Math.atan2(-dx,-dz); const o = {x:m.x+dx/d*sp*dt,z:m.z+dz/d*sp*dt}; if (pushOut(o,.3)){ o.x += -dz/d*sp*dt*.9; o.z += dx/d*sp*dt*.9; pushOut(o,.3); } m.x = o.x; m.z = o.z; m.ph += dt*sp*2; m.walk = true; return false; }
+// Stems on the ground that still need cutting to length, whoever felled them. Not the one the player is part-way through.
+const needsBuck = p => p.len > LOG+.5 && !(p.dmg > 0 && Math.hypot((p.A.x+p.B.x)/2-P.x,(p.A.z+p.B.z)/2-P.z) < p.len/2+4);
+function findStem(m){ let b = null, bd = 1e9; for (const p of pieces) if (!p.taken && needsBuck(p)){ const d = Math.hypot(p.x-m.x,p.z-m.z); if (d < bd){ bd = d; b = p; } } return b; }
+function buckStem(m,dt){
+  const p = m.log; if (!pieces.includes(p) || p.taken !== m || !needsBuck(p)){ if (p.taken === m) p.taken = null; m.log = null; m.st = 'idle'; m.t = .5; return; }
+  const x = p.x+Math.cos(p.a)*LOG, z = p.z+Math.sin(p.a)*LOG;
+  if (m.st === 'tostem'){ if (go(m,x,z,3.1,dt,1.1)){ m.st = 'buck'; m.t = 4/mult()/(1+S.cutT*.45); } return; }
+  m.yaw = Math.atan2(-(x-m.x),-(z-m.z)); m.ph += dt*8; m.swing = 1; m.t -= dt; if (m.t > 0) return;
+  const rest = split(p,LOG,true) > 1 ? pieces[pieces.length-1] : null; m.log = null; m.st = 'idle'; m.t = .5;
+  if (rest && needsBuck(rest)){ rest.taken = m; m.log = rest; m.st = 'tostem'; }
+}
 function tickMen(dt){
   let si = 0;
   for (const m of men){
     m.walk = false; m.swing = 0;
     if (m.role === 'sawyer'){ const k = si++; if (go(m,-2.4+k*1.6,-12.1,2.6,dt,.5)){ m.yaw = 0; if (S.deck.length || op){ m.ph += dt*9; m.swing = .5; } } }
     else if (m.role === 'faller'){
-      if (m.st === 'idle'){ m.t -= dt; if (m.t <= 0){ m.t = 2; if (pieces.length < 70){ let b = null, bd = 1e9; for (const t of T) if (!t.taken && mine(t) && ready(t) && t.g >= 1){ const d = Math.hypot(t.x,t.z)*.6+Math.hypot(t.x-m.x,t.z-m.z)+(Math.hypot(t.x-P.x,t.z-P.z) < 9 ? 60 : 0); if (d < bd){ bd = d; b = t; } } if (b){ b.taken = m; m.tree = b; m.st = 'go'; } } } }
+      if (m.log) buckStem(m,dt);
+      else if (m.st === 'idle'){ m.t -= dt; if (m.t <= 0){ m.t = 2; const stem = findStem(m); if (stem){ stem.taken = m; m.log = stem; m.st = 'tostem'; } else if (pieces.length < 70){ let b = null, bd = 1e9; for (const t of T) if (!t.taken && mine(t) && ready(t) && t.g >= 1){ const d = Math.hypot(t.x,t.z)*.6+Math.hypot(t.x-m.x,t.z-m.z)+(Math.hypot(t.x-P.x,t.z-P.z) < 9 ? 60 : 0); if (d < bd){ bd = d; b = t; } } if (b){ b.taken = m; m.tree = b; m.st = 'go'; } } } }
       else if (!ready(m.tree)){ m.tree.taken = null; m.st = 'idle'; }
       else if (m.st === 'go'){ if (go(m,m.tree.x,m.tree.z,3.1,dt,1.25)){ m.st = 'cut'; m.t = 15*Math.max(.8,m.tree.size)/mult()/(1+S.cutT*.45); } }
       else { m.yaw = Math.atan2(-(m.tree.x-m.x),-(m.tree.z-m.z)); m.ph += dt*8; m.swing = 1; m.t -= dt; if (m.t <= 0){ const t = m.tree; let dx = 0, dz = 0, bw = 1e9; for (let i = 0; i < 12; i++){ const a = i*Math.PI/6+t.rot, x = Math.cos(a), z = Math.sin(a), L = stemLen(t), s = clamp((P.x-t.x)*x+(P.z-t.z)*z,0,L), w = blockers(t,x,z,L).length*2+(Math.hypot(P.x-t.x-x*s,P.z-t.z-z*s) < 3 ? 9 : 0)+((m.x-t.x)*x+(m.z-t.z)*z > .3 ? 3 : 0); if (w < bw){ bw = w; dx = x; dz = z; } } t.taken = null; fell(t,dx,dz,{buck:true}); m.st = 'idle'; m.t = 3; } }

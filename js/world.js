@@ -209,10 +209,10 @@ function lay(p){ ends(p); p.mesh.position.copy(p.A).add(p.B).multiplyScalar(.5);
 function addPiece(o){ const p = Object.assign({dmg:0,cutS:null},o); p.mesh = pieceMesh(p); lay(p); pieces.push(p); return p; }
 function killMesh(p){ p.mesh.parent?.remove(p.mesh); p.mesh.geometry.dispose(); if (p.nm){ p.nm.parent?.remove(p.nm); p.nm = null; } }
 function dropPiece(p){ pieces = pieces.filter(q => q !== p); }
-function split(p,s){
+function split(p,s,quiet){
   dropPiece(p); killMesh(p); const r = lerp(p.r0,p.r1,s/p.len), c = Math.cos(p.a), n = Math.sin(p.a), base = {sp:p.sp,q:p.q,a:p.a}; let kept = 0;
   for (const [x,len,r0,r1] of [[0,s,p.r0,r],[s+.04,p.len-s-.04,r,p.r1]]) if (len >= 1.5){ addPiece({...base,x:p.x+c*x,z:p.z+n*x,len,r0,r1}); kept++; } else puff(p.x+c*(x+len/2),H(p.x,p.z)+.4,p.z+n*(x+len/2),10,'#c79a5c',2.5,.14);
-  SFX.log(); return kept;
+  if (!quiet) SFX.log(); return kept;
 }
 const isTrue = len => Math.abs(len-LOG) < .3;
 const units = p => p.len/LOG;

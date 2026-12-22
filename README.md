@@ -53,6 +53,7 @@ line at the end (`ERRORS none` is good). Screenshots go to `tests/shots/`.
 node tests/felling.mjs
 node tests/yard-and-mill.mjs
 node tests/rigs-crew-save.mjs
+node tests/crew-paths.mjs
 node tests/pace-and-events.mjs
 node tests/fall-guide.mjs
 node tests/clearing-upgrades-ending.mjs
