@@ -170,7 +170,20 @@ function makeMan(role){
   scene.add(g); men.push(m);
 }
 function syncCrew(){ for (const [role,n] of [['faller',S.fallers],['hauler',S.haulers],['sawyer',S.sawyers]]){ let have = men.filter(m => m.role === role); while (have.length < n){ makeMan(role); have = men.filter(m => m.role === role); } while (have.length > n){ const m = have.pop(); if (m.log) m.log.taken = null; scene.remove(m.g); men.splice(men.indexOf(m),1); } } }
-function go(m,x,z,sp,dt,stop){ const dx = x-m.x, dz = z-m.z, d = Math.hypot(dx,dz); if (d < stop) return true; m.yaw = Math.atan2(-dx,-dz); const o = {x:m.x+dx/d*sp*dt,z:m.z+dz/d*sp*dt}; if (pushOut(o,.3)){ o.x += -dz/d*sp*dt*.9; o.z += dx/d*sp*dt*.9; } m.x = o.x; m.z = o.z; m.ph += dt*sp*2; m.walk = true; return false; }
+// Where to head next to reach (x,z) without walking into a building: straight there, or the first corner of the shortest way round.
+const KILN_BOX = [17.5,22.5,-16,-12];
+function crosses(w,ax,az,bx,bz){ // does the line a-b pass through building w, with a little room for shoulders?
+  let lo = 0, hi = 1; for (const [a,d,p,q] of [[ax,bx-ax,w[0]-.25,w[1]+.25],[az,bz-az,w[2]-.25,w[3]+.25]]){ if (Math.abs(d) < 1e-6){ if (a <= p || a >= q) return false; } else { const u = (p-a)/d, v = (q-a)/d; lo = Math.max(lo,Math.min(u,v)); hi = Math.min(hi,Math.max(u,v)); } } return lo < hi;
+}
+function route(ax,az,x,z){
+  const bs = S.kiln ? [...walls,KILN_BOX] : walls, open = (a,b) => !bs.some(w => crosses(w,a[0],a[1],b[0],b[1])), from = [ax,az], to = [x,z]; if (open(from,to)) return to;
+  const c = bs.flatMap(w => [[w[0]-.6,w[2]-.6],[w[1]+.6,w[2]-.6],[w[0]-.6,w[3]+.6],[w[1]+.6,w[3]+.6]]), far = (a,b) => Math.hypot(a[0]-b[0],a[1]-b[1]), cost = c.map(p => open(p,to) ? far(p,to) : 1e9), left = new Set(c.keys());
+  while (left.size){ let i = -1; for (const k of left) if (i < 0 || cost[k] < cost[i]) i = k; left.delete(i); if (cost[i] >= 1e9) break; for (const k of left){ const v = cost[i]+far(c[i],c[k]); if (v < cost[k] && open(c[i],c[k])) cost[k] = v; } }
+  let best = to, bd = 1e9; c.forEach((p,i) => { const d = far(from,p); if (d > .2 && cost[i]+d < bd && open(from,p)){ bd = cost[i]+d; best = p; } }); return best;
+}
+function go(m,x,z,sp,dt,stop){
+  for (const w of S.kiln ? [...walls,KILN_BOX] : walls) if (x > w[0]-.3 && x < w[1]+.3 && z > w[2]-.3 && z < w[3]+.3) z = w[3]+.6; // a log lying inside a building is reached from its front
+  if (Math.hypot(x-m.x,z-m.z) < stop) return true; [x,z] = route(m.x,m.z,x,z); const dx = x-m.x, dz = z-m.z, d = Math.hypot(dx,dz)||1; m.yaw = Math.atan2(-dx,-dz); const o = {x:m.x+dx/d*sp*dt,z:m.z+dz/d*sp*dt}; if (pushOut(o,.3)){ o.x += -dz/d*sp*dt*.9; o.z += dx/d*sp*dt*.9; pushOut(o,.3); } m.x = o.x; m.z = o.z; m.ph += dt*sp*2; m.walk = true; return false; }
 function tickMen(dt){
   let si = 0;
   for (const m of men){
